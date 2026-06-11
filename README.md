@@ -1,48 +1,58 @@
 ﻿# CQRS Example Project
 
 Một ví dụ đơn giản về kiến trúc CQRS:
-- `CommandService` - nhận yêu cầu tạo người dùng
+- `CommandService` - Xử lý các request ghi dữ liệu POST PUT PATCH DELETE
 - `EventConsumerService` - Đồng bộ dữ liệu giữa WriteDB và ReadDB
-- `QueryService` - truy vấn dữ liệu người dùng
+- `QueryService` - Xử lý các request đọc dữ liệu GET
 
 ## Yêu cầu
 
 - .NET 9 SDK
-- Docker và Docker Compose (nếu muốn chạy Kafka/Zookeeper)
-- `git` (nếu cần sao chép mã nguồn)
+- Docker và Docker Compose (nếu bạn dùng Kafka/Zookeeper)
 
-## Cài đặt
+## Chạy dự án
 
-1. Mở terminal hoặc PowerShell.
-2. Điều hướng đến thư mục dự án:
+### 1. Chuẩn bị môi trường
 
-```powershell
-cd "d:\OLD\TEACHING\Sofware Architechture and Design - DOCS\LAB\CQRS\CQRS"
-```
-
-3. Kiểm tra cài đặt .NET:
+Mở terminal và vào thư mục gốc của dự án:
 
 ```powershell
-dotnet --version
+cd "./CQRS"
 ```
-
-## Chạy Kafka và Zookeeper bằng Docker Compose
-
-Từ thư mục `CQRS`:
 
 ```powershell
 docker compose up -d
 ```
 
-Kiểm tra container đã chạy:
+Kiểm tra trạng thái:
 
 ```powershell
-docker compose ps
+docker ps
 ```
 
-## Chạy dịch vụ .NET
+Truy cập vào container Kafka:
 
-Bạn có thể chạy từng dịch vụ riêng lẻ bằng `dotnet run` từ thư mục `CQRS`:
+```powershell
+docker exec -it kafka bash
+```
+
+Tạo topic user-events trên Kafka:
+
+```powershell
+kafka-topics \
+--create \
+--bootstrap-server kafka:9092 \
+--replication-factor 1 \
+--partitions 1 \
+--topic user-events
+```
+
+
+
+### 2. RUNNING
+### 2.1. Chạy từng dịch vụ
+
+Từ thư mục `CQRS`, bạn có thể chạy từng dịch vụ riêng:
 
 ```powershell
 dotnet run --project CommandService/CommandService.csproj
@@ -56,60 +66,25 @@ dotnet run --project EventConsumerService/EventConsumerService.csproj
 dotnet run --project QueryService/QueryService.csproj
 ```
 
-Hoặc mở solution `CQRS.sln` trong Visual Studio và chạy các dịch vụ tương ứng.
+Hoặc mở `CQRS.sln` trong Visual Studio và chạy từng project.
 
-## Chạy tự động bằng `auto_run.bat` (Windows)
+## 2.2. Chạy tự động
 
-> Trước khi chạy, phải cấu hình lại các đường dẫn trong `auto_run.bat` nếu vị trí dự án của bạn khác.
+### Windows
 
-1. Mở `auto_run.bat` bằng Notepad hoặc trình soạn thảo.
-2. Sửa các đường dẫn nếu thư mục dự án của bạn khác:
+Sửa lại các đường dẫn đến project trong file `auto_run.bat`
 
-```bat
-start cmd /k "echo CommandService - RUNNING & cd D:\OLD\TEACHING\Sofware Architechture and Design - DOCS\LAB\CQRS\CQRS\CommandService & start msedge http://localhost:5179/swagger/index.html & dotnet run"
-```
+`auto_run.bat` có thể mở nhiều cửa sổ CMD và chạy các dịch vụ. Nếu đường dẫn trong file không đúng, hãy sửa lại trước khi chạy.
 
-3. Lặp lại với `EventConsumerService` và `QueryService` nếu cần.
-4. Lưu tệp và chạy:
+### Linux/macOS/WSL
 
-```powershell
-auto_run.bat
-```
+Sửa lại các đường dẫn đến project trong file `running.sh`
 
-> Lưu ý: `auto_run.bat` sẽ mở nhiều cửa sổ CMD mới và khởi chạy từng dịch vụ.
+`running.sh` dùng cho môi trường tương tự Unix. Nếu bạn chạy trong WSL, cập nhật biến đường dẫn cho đúng.
 
-## Chạy tự động bằng `running.sh` (Linux/macOS hoặc WSL)
+## Dừng Docker
 
-> Trước khi chạy, phải cấu hình lại các đường dẫn trong `running.sh` nếu vị trí dự án của bạn khác.
-
-1. Mở `running.sh` bằng trình soạn thảo.
-2. Cập nhật các biến đường dẫn nếu vị trí dự án khác:
-
-```bash
-COMMAND_SERVICE_PATH="/mnt/d/OLD/TEACHING/Sofware Architechture and Design - DOCS/LAB/CQRS/CQRS/CommandService"
-EVENT_CONSUMER_SERVICE_PATH="/mnt/d/OLD/TEACHING/Sofware Architechture and Design - DOCS/LAB/CQRS/CQRS/EventConsumerService"
-QUERY_SERVICE_PATH="/mnt/d/OLD/TEACHING/Sofware Architechture and Design - DOCS/LAB/CQRS/CQRS/QueryService"
-```
-
-3. Chắc chắn `gnome-terminal` có sẵn hoặc dùng terminal phù hợp.
-4. Chạy tệp:
-
-```bash
-bash running.sh
-```
-
-> Lưu ý: `running.sh` khởi chạy `dotnet run` cho mỗi dịch vụ và mở Microsoft Edge với Swagger UI.
-
-## Cách dùng
-
-- `CommandService` chịu trách nhiệm tạo người dùng.
-- `EventConsumerService` lắng nghe sự kiện từ Kafka.
-- `QueryService` cung cấp API truy vấn dữ liệu người dùng.
-
-## Ghi chú
-
-- Nếu bạn dùng Docker Compose, hãy đảm bảo `kafka` và `zookeeper` đã khởi động trước khi chạy dịch vụ.
-- Nếu cần dừng Docker Compose:
+Nếu dùng Docker Compose, dừng bằng:
 
 ```powershell
 docker compose down
