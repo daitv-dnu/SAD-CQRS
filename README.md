@@ -2,7 +2,7 @@
 
 Một ví dụ đơn giản về kiến trúc CQRS:
 - `CommandService` - nhận yêu cầu tạo người dùng
-- `EventConsumerService` - Đồng bộ dữ liệu giữ WriteDB và ReadDB
+- `EventConsumerService` - Đồng bộ dữ liệu giữa WriteDB và ReadDB
 - `QueryService` - truy vấn dữ liệu người dùng
 
 ## Yêu cầu
